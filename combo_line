@@ -1,0 +1,75 @@
+        switch (weakest.id) {
+            case 'pace': {
+                goal.type = 'pace';
+                goal.label = 'PACE MARK';
+                goal.targetTime = grade.paceParSeconds;
+                goal.description = `Clear in ${this.formatTime(goal.targetTime)} or faster (last clear: ${this.formatTime(this.time)}).`;
+                break;
+            }
+            case 'combat':
+                if (enemyShare <= comboShare && this.enemiesDefeated < enemyTotal) {
+                    goal.type = 'stomps';
+                    goal.label = 'BUMPER HUNT';
+                    goal.targetEnemies = Math.min(enemyTotal, this.enemiesDefeated + 1);
+                    goal.description = `Stomp at least ${goal.targetEnemies}/${enemyTotal} Bumpers to lift your combat grade.`;
+                } else {
+                    goal.type = 'combo';
+                    goal.label = 'COMBO BREAKER';
+                    goal.targetCombo = Math.max(2, this.bestCombo + 1);
+                    goal.description = `Reach a best combo of X${goal.targetCombo} to push combat momentum higher.`;
+                }
+                break;
+            case 'precision':
+                goal.type = 'precision';
+                goal.label = 'FULL WIND LINE';
+                goal.targetLines = this.level?.windCurrents?.length || 0;
+                goal.description = `Clear every wind precision line (${goal.targetLines}) on the next attempt.`;
+                break;
+            case 'challenges':
+                goal.type = 'challenge';
+                goal.label = 'OPTIONAL LINE';
+                if (missedChallenge) {
+                    goal.challengeLabel = missedChallenge.label;
+                    goal.targetChallenges = challengeEarned + 1;
+                    goal.description = `Claim ${missedChallenge.label} to add an optional line to your grade.`;
+                } else {
+                    goal.targetChallenges = Math.min(challengeTotal, challengeEarned + 1);
+                    goal.description = `Claim ${goal.targetChallenges}/${challengeTotal} optional challenges to lift this category.`;
+                }
+                break;
+            case 'relics':
+                goal.type = 'relics';
+                goal.targetRelics = Math.min(this.level?.relics?.length || 0, this.relicsCollected + 1);
+                goal.label = 'RELIC RECOVERY';
+                goal.description = `Recover at least ${goal.targetRelics}/${this.level?.relics?.length || 0} relics along the high lines.`;
+                break;
+            case 'forks':
+                goal.type = 'fork';
+                goal.label = 'ROUTE DECISION';
+                goal.targetForks = Math.min(routeForks?.total || 0, (routeForks?.chosen || 0) + 1);
+                goal.forkId = unchosenFork?.id || '';
+                goal.forkLabel = unchosenFork?.label || '';
+                goal.description = unchosenFork
+                    ? `Reach ${unchosenFork.label} and commit to either route line.`
+                    : `Make at least ${goal.targetForks}/${routeForks?.total || 0} route-fork decisions.`;
+                break;
+            default:
+                if (this.checkpointRecoveries > 0) {
+                    goal.type = 'no-recoveries';
+                    goal.label = 'CLEAN RECOVERY';
+                    goal.description = `Clear the route with zero checkpoint recoveries (last clear: ${this.checkpointRecoveries}).`;
+                } else if (padLaunches > cleanPadLaunches) {
+                    goal.type = 'clean-pads';
+                    goal.label = 'CLEAN PAD LAUNCHES';
+                    goal.targetLaunches = padLaunches;
+                    goal.description = `Keep all recovery-pad launches clean; make at least ${padLaunches} clean launch${padLaunches === 1 ? '' : 'es'}.`;
+                } else {
+                    goal.type = 'pace';
+                    goal.category = 'pace';
+                    goal.baselineCategoryScore = grade.categories.find(category => category.id === 'pace')?.score || 0;
+                    goal.label = 'PACE MARK';
+                    goal.targetTime = grade.paceParSeconds;
+                    goal.description = `Clear in ${this.formatTime(goal.targetTime)} or faster (last clear: ${this.formatTime(this.time)}).`;
+                }
+                break;
+        }
